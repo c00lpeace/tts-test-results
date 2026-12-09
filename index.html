@@ -32,9 +32,9 @@
 <body>
 <main>
 <h1>음성 모델 테스트 결과</h1>
-<p class="meta">테스트 날짜: 2026-12-09 · 테스트 환경: VM + PC (Intel i7-9700K, RAM 64GB, NVIDIA GeForce RTX 2080 Ti 11GB)</p>
+<p class="meta">테스트 날짜: 2026-12-09 · 노인 목소리 추가: 2026-12-10 · 테스트 환경: VM + PC (Intel i7-9700K, RAM 64GB, NVIDIA GeForce RTX 2080 Ti 11GB)</p>
 
-<p>TTS(글자를 음성으로 바꾸는 기술) 5종과 RVC 음성 변환 도구 Applio를 같은 한국어 문장으로 테스트한 결과입니다. 아래 수치는 전부 실측값이며, 각 샘플은 직접 들어볼 수 있습니다.</p>
+<p>TTS(글자를 음성으로 바꾸는 기술) 5종과 RVC 음성 변환 도구 Applio를 같은 한국어 문장으로 테스트한 결과입니다. 아래 수치는 전부 실측값이며, 각 샘플은 직접 들어볼 수 있습니다. 2026-12-10에는 노인 목소리 흉내 테스트(섹션 7)를 추가했습니다.</p>
 
 <div class="sentence">
 <strong>테스트 문장</strong> (모델명 부분만 다름)<br>
@@ -50,6 +50,8 @@
 <tr><td>Seed TTS 3.0</td><td>TTS</td><td>100만 자당 $20</td><td>제외</td><td>—</td></tr>
 <tr><td>VoxCPM2</td><td>TTS (로컬)</td><td>무료 (Apache-2.0)</td><td>완료 (PC)</td><td>5.92초, 생성 16.7초</td></tr>
 <tr><td>Applio</td><td>RVC 음성 변환 (로컬)</td><td>무료 (오픈소스)</td><td>완료 (PC)</td><td>변환 동작, 기계음 노이즈 있음</td></tr>
+<tr><td>Edge TTS — 노인 흉내</td><td>TTS (높낮이·속도 조절)</td><td>무료, API 키 없음</td><td>완료 (VM)</td><td>2종, 9.96–10.68초</td></tr>
+<tr><td>Gemini TTS — 할머니</td><td>TTS (스타일 지시)</td><td>무료 티어 (하루 10회)</td><td>완료 (VM)</td><td>3종, 7.85–11.17초</td></tr>
 </table>
 
 <h2>1. Edge TTS <span class="tag">무료 · API 키 없음 · VM</span></h2>
@@ -194,8 +196,48 @@
 </ul>
 </div>
 
+<h2>7. 노인 목소리 흉내 <span class="tag">2026-12-10 추가 · VM</span></h2>
+<p>노인 목소리를 내는 방법이 있는지 확인한 테스트입니다. 대사는 두 방식 모두 같습니다.</p>
+<div class="sentence">
+<strong>대사</strong><br>
+"아이고, 우리 강아지 왔니? 할미가 귤 하나 까줄게. 이리 와 앉아라."
+</div>
+
+<h3>Edge TTS — 높낮이·속도 조절로 흉내내기</h3>
+<p>Edge TTS 한국어 목소리는 SunHi·InJoon·Hyunsu 3종뿐이고, 노인으로 표시된 목소리는 없습니다. 그래서 높낮이를 낮추고 속도를 늦추는 방식으로 흉내를 냈습니다.</p>
+<div class="sample">
+<h4>InJoon (남성) — 속도 -20% · 높낮이 -15Hz</h4>
+<p class="spec">edge-injoon-elderly.mp3 · 63KB · 10.68초 (원본 8.57초)</p>
+<audio controls preload="none" src="audio/edge-injoon-elderly.mp3"></audio>
+</div>
+<div class="sample">
+<h4>SunHi (여성) — 속도 -20% · 높낮이 -10Hz</h4>
+<p class="spec">edge-sunhi-elderly.mp3 · 59KB · 9.96초 (원본 7.99초)</p>
+<audio controls preload="none" src="audio/edge-sunhi-elderly.mp3"></audio>
+</div>
+<p><strong>한계:</strong> 높낮이·속도만 바꾼 흉내라 진짜 노인의 떨리는 목소리나 쉰 소리까지는 표현되지 않습니다.</p>
+
+<h3>Gemini TTS — 할머니 목소리 (스타일 지시)</h3>
+<p>Gemini TTS는 말하는 스타일을 문장으로 지시할 수 있습니다. 모델은 gemini-2.5-flash-preview-tts입니다.</p>
+<div class="sample">
+<h4>v1 — Kore · "따뜻하고 천천히 말하는 할머니 목소리로"</h4>
+<p class="spec">gemini-grandma.wav · 369KB · 7.85초 · 평균 -18.0dB · 토큰 241개</p>
+<audio controls preload="none" src="audio/gemini-grandma.wav"></audio>
+</div>
+<p>v1은 할머니 느낌이 약하다는 평가를 받아, v2에서는 지시를 강화했습니다. "80대 할머니, 목소리가 살짝 떨리고 숨소리가 섞이고 약간 쉰 소리, 아주 천천히, 문장 끝 음절을 길게 끈다"는 지시와 함께 대사도 "아이고오, 왔니이, 까줄게에, 앉아라아"처럼 모음을 늘려서 썼습니다. 길이가 11초대로 늘어났습니다.</p>
+<div class="sample">
+<h4>v2 — Kore · 떨림·문장 끝 늘리기 강화</h4>
+<p class="spec">gemini-grandma-v2-kore.wav · 524KB · 11.17초 · 토큰 359개</p>
+<audio controls preload="none" src="audio/gemini-grandma-v2-kore.wav"></audio>
+</div>
+<div class="sample">
+<h4>v2 — Aoede · 떨림·문장 끝 늘리기 강화</h4>
+<p class="spec">gemini-grandma-v2-aoede.wav · 513KB · 10.93초 · 토큰 353개</p>
+<audio controls preload="none" src="audio/gemini-grandma-v2-aoede.wav"></audio>
+</div>
+
 <footer>
-<p>테스트 날짜: 2026-12-09 · 환경: VM + PC (Intel i7-9700K, RAM 64GB, NVIDIA GeForce RTX 2080 Ti 11GB)</p>
+<p>테스트 날짜: 2026-12-09 · 노인 목소리 추가: 2026-12-10 · 환경: VM + PC (Intel i7-9700K, RAM 64GB, NVIDIA GeForce RTX 2080 Ti 11GB)</p>
 <p>dB 수치는 ffmpeg volumedetect 실측값입니다. 평균 dB는 전체 음량, 최대 dB는 가장 큰 순간의 음량입니다.</p>
 </footer>
 </main>
